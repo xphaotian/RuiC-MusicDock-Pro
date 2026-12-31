@@ -12,3 +12,6 @@ downloads/
 .DS_Store
 
 native/target/
+
+# 魔改版：可选的 ffmpeg 解码组件不入库（LGPL 二进制），说明见 native/vendor/ffmpeg-NOTICE.txt
+native/vendor/ffmpeg.exe

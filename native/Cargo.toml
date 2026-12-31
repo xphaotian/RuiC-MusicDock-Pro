@@ -21,7 +21,9 @@ curl-sys = { version = "0.4", default-features = false, features = ["static-curl
 # 原生窗口使用系统 WebView2，不再打包 Electron。
 wry = "0.58"
 tao = "0.38"
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell", "Win32_System_Ole"] }
+# 系统托盘图标与右键菜单（关闭主窗口时最小化到托盘）。
+tray-icon = "0.29"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell", "Win32_System_Ole", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Linux 链接系统 libcurl，需要安装 libcurl 开发包。

@@ -11,6 +11,7 @@ use std::{
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 mod db;
 mod jobs;
+mod localref;
 mod media;
 mod net;
 mod server;
@@ -113,6 +114,7 @@ fn start() -> Result<()> {
         prefix,
         start: Instant::now(),
         local: local.clone(),
+        musictag: Mutex::new(None),
     });
     let server = Arc::new(server);
     let serve_mode = std::env::args().nth(1).as_deref() == Some("--serve");
@@ -137,6 +139,15 @@ fn start() -> Result<()> {
             let _ = std::io::stdin().read(&mut byte);
             server.unblock();
         });
+    }
+    // Windows GUI 子系统进程没有控制台，stdout 在部分环境下拿不到；--serve 时把地址写进数据目录供测试脚本读取。
+    if let Ok(file) = std::env::var("MUSICDOCK_SERVE_URL_FILE") {
+        let _ = fs::write(file, &url);
+    }
+    if let Ok(home) = std::env::var("MUSICDOCK_HOME") {
+        let dir = db::expand(&home);
+        let _ = fs::create_dir_all(&dir);
+        let _ = fs::write(dir.join("serve-url.txt"), &url);
     }
     println!("READY {url}");
     serve(state, server);

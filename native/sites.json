@@ -44,5 +44,16 @@
       "5sing.com"
     ],
     "selector": "a.top_login_btn"
+  },
+  "hifiti": {
+    "name": "HiFiTi",
+    "url": "https://hifiti.com/",
+    "search": "https://hifiti.com/search.php?mod=forum&srchtxt={q}&searchsubmit=yes",
+    "hosts": [
+      "hifiti.com"
+    ],
+    "selector": "",
+    "openExternal": true,
+    "tip": "HiFiTi 站内搜索：登录、选帖、网盘下载都在网页里完成"
   }
 }

@@ -36,6 +36,18 @@ class SongRows {
   }
 
   show(items, header) {
+    // 表头（排序箭头、全选框）每次渲染都重建，避免沿用旧状态。
+    if (header) {
+      const head = header();
+      if (this.body.parentNode !== this.root) this.root.replaceChildren(head, this.body);
+      else if (this.root.firstElementChild && this.root.firstElementChild !== this.body) {
+        this.root.replaceChild(head, this.root.firstElementChild);
+      } else {
+        this.root.insertBefore(head, this.body);
+      }
+    } else if (this.body.parentNode !== this.root) {
+      this.root.replaceChildren(this.body);
+    }
     const previous = this.items;
     this.items = items;
     // 关键词变动但可见内容完全一致时，保留节点、焦点与已解码的缩略图。
@@ -44,7 +56,6 @@ class SongRows {
       while (i < this.end && items[i] === previous[i]) i++;
       if (i === this.end) return;
     }
-    if (this.body.parentNode !== this.root) this.root.replaceChildren(header(), this.body);
     this.root.classList.toggle("long-list", items.length > 40);
     this.paint(true);
   }

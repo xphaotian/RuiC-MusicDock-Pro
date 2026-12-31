@@ -1022,6 +1022,45 @@ fn direct_lyrics(t: &V) -> Result<V> {
             String::new(),
             "5sing",
         ),
+        "kugou" => {
+            // 酷狗公开歌词接口：先用 hash 查候选（拿 id + accesskey），再下载 lrc（base64）。
+            let dur = number(&t["duration"]);
+            let ms = if dur > 0 {
+                format!("{}", dur * 1000)
+            } else {
+                String::new()
+            };
+            let found = get(
+                &format!(
+                    "https://krcs.kugou.com/search?ver=1&man=yes&client=mobi&keyword=&duration={ms}&hash={k}"
+                ),
+                "https://www.kugou.com/",
+            )?;
+            let cand = &found["candidates"][0];
+            let (cid, key) = (s(&cand["id"]), s(&cand["accesskey"]));
+            if cid.is_empty() || key.is_empty() {
+                return Err("没有歌词".into());
+            }
+            let dl = get(
+                &format!(
+                    "https://lyrics.kugou.com/download?ver=1&client=pc&id={}&accesskey={}&fmt=lrc&charset=utf8",
+                    encode(cid),
+                    encode(key)
+                ),
+                "https://www.kugou.com/",
+            )?;
+            let raw = base64::Engine::decode(
+                &base64::engine::general_purpose::STANDARD,
+                s(&dl["content"]).trim(),
+            )
+            .map_err(|_| "歌词解码失败".to_string())?;
+            let text = String::from_utf8_lossy(&raw);
+            (
+                text.trim_start_matches('\u{feff}').to_string(),
+                String::new(),
+                "酷狗音乐",
+            )
+        }
         "kuwo" => {
             let v = get(
                 &format!("https://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId={k}"),
@@ -1173,6 +1212,185 @@ pub fn playlist(url: &str) -> Result<(V, Vec<Track>)> {
         json!({"source":src,"id":key,"title":title,"cover":s(&pic),"count":tracks.len()}),
         tracks,
     ))
+}
+
+/// 各平台公开榜单分组（网易云、QQ 音乐、酷狗）。接口都是无需登录的网页/移动端公开接口。
+pub fn charts() -> Result<V> {
+    let mut groups = Vec::new();
+    if let Ok(v) = get(&format!("{WY}api/toplist"), WY) {
+        let want = [
+            "19723756", "3778678", "3779629", "2884035", "1978921795", "991319590", "71384707",
+            "14028249541",
+        ];
+        let rows = list(&v["list"]).to_vec();
+        let mut charts = Vec::new();
+        for id_want in want {
+            if let Some(x) = rows.iter().find(|x| id(&x["id"]) == id_want) {
+                charts.push(json!({"id": id_want, "name": s(&x["name"]), "update": s(&x["updateFrequency"])}));
+            }
+        }
+        charts.truncate(8);
+        if !charts.is_empty() {
+            groups.push(json!({"source":"netease","name":"网易云音乐","charts":charts}));
+        }
+    }
+    let payload = json!({"comm":{"ct":24},"topList":{"module":"musicToplist.ToplistInfoServer","method":"GetAll","param":{}}});
+    if let Ok(v) = get(
+        &format!(
+            "https://u.y.qq.com/cgi-bin/musicu.fcg?format=json&data={}",
+            encode(&payload.to_string())
+        ),
+        QQ,
+    ) {
+        let mut charts = Vec::new();
+        for group in list(&v["topList"]["data"]["group"]) {
+            let gname = s(&group["groupName"]);
+            // 只收歌曲榜：巅峰榜 / 特色榜 / 全球榜；地区榜和 MV 榜不收。
+            if !(gname.contains("巅峰") || gname.contains("特色") || gname.contains("全球")) {
+                continue;
+            }
+            let cap = match () {
+                _ if gname.contains("巅峰") => 5,
+                _ if gname.contains("特色") => 5,
+                _ => 4,
+            };
+            for x in list(&group["toplist"]).iter().take(cap) {
+                let title = s(&x["title"]).trim();
+                let top = id(&x["topId"]);
+                if title.is_empty() || title.contains("MV") || top.is_empty() {
+                    continue;
+                }
+                charts.push(json!({"id": top, "name": title, "update": ""}));
+            }
+        }
+        if !charts.is_empty() {
+            groups.push(json!({"source":"qq","name":"QQ 音乐","charts":charts}));
+        }
+    }
+    if let Ok(v) = get("https://m.kugou.com/rank/list?json=true", "https://m.kugou.com/") {
+        let mut charts = Vec::new();
+        for x in list(&v["rank"]["list"]).iter().take(8) {
+            // rank/list 里的 id 只是站内编号，rank/info 要用 rankid 才能取到曲目。
+            let rank_id = {
+                let r = id(&x["rankid"]);
+                if r.is_empty() { id(&x["id"]) } else { r }
+            };
+            let name = s(&x["rankname"]).trim();
+            if rank_id.is_empty() || name.is_empty() {
+                continue;
+            }
+            charts.push(json!({"id": rank_id, "name": name, "update": s(&x["update_frequency"])}));
+        }
+        if !charts.is_empty() {
+            groups.push(json!({"source":"kugou","name":"酷狗音乐","charts":charts}));
+        }
+    }
+    if groups.is_empty() {
+        return Err("榜单暂时不可用，请稍后再试".into());
+    }
+    Ok(json!({"groups": groups}))
+}
+
+/// 拉取某个公开榜单的曲目。返回（榜单名, 曲目列表）。
+pub fn chart(source: &str, key: &str, limit: usize) -> Result<(String, Vec<Track>)> {
+    let limit = limit.clamp(1, 100);
+    if key.is_empty() || !key.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("榜单编号无效".into());
+    }
+    let (name, tracks): (String, Vec<Track>) = match source {
+        "netease" => {
+            let v = get(
+                &format!("{WY}api/v6/playlist/detail?id={key}&n={limit}"),
+                WY,
+            )?;
+            let pl = &v["playlist"];
+            (
+                s(&pl["name"]).to_owned(),
+                list(&pl["tracks"])
+                    .iter()
+                    .take(limit)
+                    .filter_map(|x| parse_song("netease", x, false))
+                    .collect(),
+            )
+        }
+        "qq" => {
+            let v = get(
+                &format!(
+                    "https://c.y.qq.com/v8/fcg-bin/fcg_v8_toplist_cp.fcg?topid={key}&format=json&inCharset=utf8&outCharset=utf-8&song_begin=0&song_num={limit}"
+                ),
+                QQ,
+            )?;
+            (
+                s(&v["topinfo"]["ListName"]).to_owned(),
+                list(&v["songlist"])
+                    .iter()
+                    .take(limit)
+                    .filter_map(|x| parse_song("qq", &x["data"], false))
+                    .collect(),
+            )
+        }
+        "kugou" => {
+            let v = get(
+                &format!("https://m.kugou.com/rank/info/?rankid={key}&page=1&json=true"),
+                "https://m.kugou.com/",
+            )?;
+            let rows = list(&v["songs"]["list"])
+                .iter()
+                .take(limit)
+                .filter_map(|x| {
+                    let hash = id(&x["hash"]);
+                    if hash.is_empty() {
+                        return None;
+                    }
+                    let mut artists: Vec<String> = list(&x["authors"])
+                        .iter()
+                        .map(|a| s(&a["author_name"]).to_string())
+                        .filter(|a| !a.is_empty())
+                        .collect();
+                    let filename = s(&x["filename"]);
+                    let (file_artist, file_title) = filename
+                        .split_once(" - ")
+                        .map(|(a, t)| (a.to_string(), t.to_string()))
+                        .unwrap_or((String::new(), filename.to_string()));
+                    if artists.is_empty() && !file_artist.is_empty() {
+                        artists.push(file_artist);
+                    }
+                    let title = {
+                        let n = s(&x["songname"]);
+                        if n.is_empty() { file_title } else { n.to_string() }
+                    };
+                    let pic = s(&x["trans_param"]["union_cover"]).replace("{size}", "240");
+                    let album = {
+                        let a = s(&x["album_name"]);
+                        if a.is_empty() { s(&x["remark"]).to_string() } else { a.to_string() }
+                    };
+                    let high = !s(&x["sqhash"]).is_empty() && number(&x["sqprivilege"]) >= 5;
+                    Some(track(
+                        "kugou",
+                        hash,
+                        &title,
+                        artists,
+                        &album,
+                        number(&x["duration"]),
+                        &pic,
+                        qualities(high, true),
+                        V::Null,
+                    ))
+                })
+                .collect();
+            (s(&v["info"]["rankname"]).to_owned(), rows)
+        }
+        _ => return Err("该音源暂不支持榜单".into()),
+    };
+    if tracks.is_empty() {
+        return Err("榜单暂时没有可播放的曲目".into());
+    }
+    let name = if name.is_empty() {
+        "榜单".to_string()
+    } else {
+        name
+    };
+    Ok((name, tracks))
 }
 
 #[cfg(test)]

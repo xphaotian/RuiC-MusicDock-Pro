@@ -32,6 +32,7 @@ function initAccounts() {
     ]});
   }
   $("#accountsBtn").onclick = showAccounts;
+  window.showAccountsModal = showAccounts;
   bridge?.onPlaylist(url => {
     openPlaylistModal();
     $("#playlistUrl").value = url;
