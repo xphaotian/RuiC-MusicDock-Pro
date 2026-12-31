@@ -1,12 +1,12 @@
 name: 问题反馈
-description: 报告这个魔改分支里遇到的 bug（上游通用问题请去上游仓库）
+description: 报告 RuiC-MusicDock Pro 强化版里遇到的 bug（上游通用问题请去上游仓库）
 title: "[Bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        谢谢反馈！这里主要维护 `MODS.md` 列出的个人魔改部分；上游 MusicDock 本身的通用问题（音源、账户、移动端等）请去 [HRuiCcc/RuiC-MusicDock](https://github.com/HRuiCcc/RuiC-MusicDock/issues)。
+        谢谢反馈！这里主要维护 `MODS.md` 列出的 Pro 强化内容；上游 MusicDock 本身的通用问题（音源、账户、移动端等）请去 [HRuiCcc/RuiC-MusicDock](https://github.com/HRuiCcc/RuiC-MusicDock/issues)。
   - type: textarea
     id: what
     attributes:
@@ -30,7 +30,7 @@ body:
     id: version
     attributes:
       label: 版本与系统
-      placeholder: 例如 Windows 11 x64，2.1.1 魔改版
+      placeholder: 例如 Windows 11 x64，2.1.1 Pro 强化版
   - type: textarea
     id: extra
     attributes:

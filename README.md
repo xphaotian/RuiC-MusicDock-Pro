@@ -1,8 +1,8 @@
-<h1 align="center">RuiC-MusicDock · 三木魔改版</h1>
+<h1 align="center">RuiC-MusicDock Pro</h1>
 
 <p align="center">
   给多年攒下来的本地曲库，找一个更像自己的播放器<br>
-  基于 <a href="https://github.com/HRuiCcc/RuiC-MusicDock">HRuiCcc/RuiC-MusicDock</a> v2.1.1（MIT）· 个人自用分支
+  基于 <a href="https://github.com/HRuiCcc/RuiC-MusicDock">HRuiCcc/RuiC-MusicDock</a> v2.1.1（MIT）· Pro 强化版
 </p>
 
 ---
@@ -21,13 +21,13 @@
 无损优先的下载。它为「听」这件事已经做得足够好。我想做的只是再往前挪一小步——
 让它认得我那堆又旧又散的文件，而且**不去打扰它们**。
 
-于是有了这个分支。
+于是有了 RuiC-MusicDock Pro：把上游对「听」的讲究，继续往本地曲库的整理与陪伴上强化。
 
 | 曲库 · 标签筛选与状态 | 正在播放 · 逐句歌词 |
 | --- | --- |
 | ![曲库与标签筛选](docs/mod-screenshots/library-tag-filter.png) | ![正在播放](docs/mod-screenshots/now-playing.png) |
 
-## 这个分支做了什么
+## Pro 版强化了什么
 
 - **歌只「引用」，不再「复制」。** 原文件在哪个盘、哪个文件夹，就让它待在哪儿。程序只记一条索引，不占第二份空间；删掉索引，你的歌一首不少。
 - **会提醒你哪些旧歌该整理了。** 无标签、可疑标签、缺封面或缺歌词，曲库自己会标出来；标签筛选（带图标与数量）能一键筛齐，「选中待处理」交给 MusicTag 批量匹配，补完自动读回、从待更新里消失。
@@ -38,22 +38,22 @@
 
 更细的改动清单（按模块 + 改动文件）见 [MODS.md](MODS.md)。
 
-> 原版 README 里的下载按钮、赞赏码都属于原作者与上游项目，与本分支无关。
+> 原版 README 里的下载按钮、赞赏码都属于原作者与上游项目，与Pro 版无关。
 > 想要干净的原版体验，请直接去 👉 [HRuiCcc/RuiC-MusicDock](https://github.com/HRuiCcc/RuiC-MusicDock)；
-> 如果这个分支让你觉得好用，功劳首先应该记在原作者那里。
+> 如果Pro 版让你觉得好用，功劳首先应该记在原作者那里。
 
-## 构建与运行（本分支）
+## 构建与运行（Pro 版）
 
 上游的构建方法全部适用（见原版 README、`native/README.md` 与 `docs/PLAYER.md`）。几点补充：
 
-- 本分支目前只在 **Windows 10/11 x64** 上实测过，用 MSYS2 MinGW 构建（`cd native && cargo build --release`），
+- Pro 版目前只在 **Windows 10/11 x64** 上实测过，用 MSYS2 MinGW 构建（`cd native && cargo build --release`），
   产物 `native/target/release/musicdock.exe` 需要与 `web/`、`WebView2Loader.dll` 放在一起。macOS / Linux 未实际验证。
 - **ffmpeg（可选）：** 仓库不提交 `ffmpeg.exe`（LGPL 二进制，3.8 MB）。需要 APE / WMA / ALAC / AIFF 播放时，
   请自备 Windows 版 ffmpeg 放到程序同目录（或 `native/vendor/ffmpeg.exe`），也可以用环境变量 `MUSICDOCK_FFMPEG` 指定；
   许可与来源说明见 [native/vendor/ffmpeg-NOTICE.txt](native/vendor/ffmpeg-NOTICE.txt)。
 - **MusicTag（可选）：** 批量补标签调用的是本机安装的 MusicTag（音乐标签），不随包分发。
   默认会在 `D:\tools\MusicTag\` 和 Program Files 下找，也可以用环境变量 `MUSICDOCK_MUSICTAG` 指定路径；没装时相关按钮不会出现。
-- 魔改的功能以 **Rust 桌面版**为主；仓库里 Python 浏览器版的后端没有跟着改（发现页榜单、标签编辑、MusicTag、引用模式等 API 只在桌面版里），浏览器版整体更接近原版。
+- Pro 强化的功能以 **Rust 桌面版**为主；仓库里 Python 浏览器版的后端没有跟着改（发现页榜单、标签编辑、MusicTag、引用模式等 API 只在桌面版里），浏览器版整体更接近原版。
 
 ## 已知边界
 
@@ -65,14 +65,14 @@
 
 ## 署名与许可
 
-- 上游：[HRuiCcc/RuiC-MusicDock](https://github.com/HRuiCcc/RuiC-MusicDock)（MIT）。`LICENSE` 保持原样，本分支的增量同样以 MIT 发布。
+- 上游：[HRuiCcc/RuiC-MusicDock](https://github.com/HRuiCcc/RuiC-MusicDock)（MIT）。`LICENSE` 保持原样，Pro 版的增量同样以 MIT 发布。
 - 新增的标签筛选 / 状态 / 爱心等图标来自 [IconPark](https://iconpark.oceanengine.com/)（字节跳动，Apache-2.0）。
 - ffmpeg：LGPL 2.1+，说明见 [native/vendor/ffmpeg-NOTICE.txt](native/vendor/ffmpeg-NOTICE.txt)。
 - 谢谢每一个把工具做得好看又好用、还愿意开源的人。
 
 ---
 
-<sub>以下为原版 README 原文（v2.1.1），仅在其「致谢」里补了一行魔改版用到的外部资源；其中的下载链接、赞赏码都属于原作者。</sub>
+<sub>以下为原版 README 原文（v2.1.1），仅在其「致谢」里补了一行Pro 版用到的外部资源；其中的下载链接、赞赏码都属于原作者。</sub>
 
 ---
 
@@ -417,17 +417,17 @@ Android 与 iPhone 轻量原生应用，直接连接音源：多音源聚合搜�
 
 ## 反馈与联系
 
-这是个人自用分支，如果用着顺手、或者碰到某个魔改功能的 bug，欢迎留个声：
+这是 RuiC-MusicDock Pro 强化版，如果用着顺手、或者碰到某个 Pro 功能的 bug，欢迎留个声：
 
 - **GitHub Issues**：[开一个 Issue](../../issues)，按「问题反馈」或「想法与建议」模板填就行；公开可见，别人也能搜到解决办法。
 - **邮件**：`amumumu@agent.qq.com` —— 不方便在公开页面写的内容，或者只是想聊聊听歌和整理曲库的心得，都可以发邮件。
 
-一点边界：上游 MusicDock 本身的通用问题（音源、账户、移动端等）建议优先去 [上游仓库的 Issues](https://github.com/HRuiCcc/RuiC-MusicDock/issues)；这里主要维护 `MODS.md` 列出的个人魔改部分，看到会尽量回，但不保证及时。
+一点边界：上游 MusicDock 本身的通用问题（音源、账户、移动端等）建议优先去 [上游仓库的 Issues](https://github.com/HRuiCcc/RuiC-MusicDock/issues)；这里主要维护 `MODS.md` 列出的 Pro 强化内容，看到会尽量回，但不保证及时。
 
 ## 致谢
 
 - 感谢 GD 音乐台提供的公开聚合接口，以及网易云、酷我、5sing、Audius、ccMixter、维基共享资源、Jamendo、Free Music Archive、Internet Archive 等平台。
-- 界面图标主体为项目内自绘 SVG，无外部图标依赖。（魔改版新增的标签筛选 / 状态 / 爱心等图标来自 [IconPark](https://iconpark.oceanengine.com/official)，Apache-2.0；可选的 ffmpeg 解码组件为 LGPL 2.1+，说明见 `native/vendor/ffmpeg-NOTICE.txt`。）
+- 界面图标主体为项目内自绘 SVG，无外部图标依赖。（Pro 版新增的标签筛选 / 状态 / 爱心等图标来自 [IconPark](https://iconpark.oceanengine.com/official)，Apache-2.0；可选的 ffmpeg 解码组件为 LGPL 2.1+，说明见 `native/vendor/ffmpeg-NOTICE.txt`。）
 - 早期 Windows 桌面端与打包流程（pywebview 窗口、系统托盘、PyInstaller / Inno Setup 打包，现已由 Rust 原生桌面版取代）由 [@songllluv](https://github.com/songllluv) 贡献（[PR #5](https://github.com/HRuiCcc/RuiC-MusicDock/pull/5)）。
 
 ## 许可

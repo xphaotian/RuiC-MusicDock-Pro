@@ -1,6 +1,6 @@
-# 魔改说明（相对上游 v2.1.1）
+# Pro 强化说明（相对上游 v2.1.1）
 
-本分支基于 [HRuiCcc/RuiC-MusicDock](https://github.com/HRuiCcc/RuiC-MusicDock) **v2.1.1**（MIT）。
+[RuiC-MusicDock Pro](https://github.com/xphaotian/RuiC-MusicDock-Pro) 基于 [HRuiCcc/RuiC-MusicDock](https://github.com/HRuiCcc/RuiC-MusicDock) **v2.1.1**（MIT）。
 下面按主题列出相对 v2.1.1 的改动与涉及的主要文件；上游已有、本分支未动过的功能不在此列。
 改动全部围绕一件事：**让播放器更好伺候一堆多年攒下来的本地文件**。
 
