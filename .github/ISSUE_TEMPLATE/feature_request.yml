@@ -1,0 +1,21 @@
+name: 想法与建议
+description: 提一个关于本地曲库整理或播放体验的点子
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎聊「怎么让一堆老文件更好听、更好找」。不方便公开发帖也可以直接写信到 amumumu@agent.qq.com。
+  - type: textarea
+    id: idea
+    attributes:
+      label: 想做什么
+      description: 说说你希望的样子和使用场景
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 现在哪一步不顺手
+      description: 有对比就更好，方便判断值不值得改

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 上游 RuiC-MusicDock
+    url: https://github.com/HRuiCcc/RuiC-MusicDock/issues
+    about: 上游通用功能、音源与移动端问题请去上游仓库反馈

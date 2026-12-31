@@ -415,6 +415,15 @@ Android 与 iPhone 轻量原生应用，直接连接音源：多音源聚合搜�
 
 更多说明见 [移动端文档](mobile/README.md)。
 
+## 反馈与联系
+
+这是个人自用分支，如果用着顺手、或者碰到某个魔改功能的 bug，欢迎留个声：
+
+- **GitHub Issues**：[开一个 Issue](../../issues)，按「问题反馈」或「想法与建议」模板填就行；公开可见，别人也能搜到解决办法。
+- **邮件**：`amumumu@agent.qq.com` —— 不方便在公开页面写的内容，或者只是想聊聊听歌和整理曲库的心得，都可以发邮件。
+
+一点边界：上游 MusicDock 本身的通用问题（音源、账户、移动端等）建议优先去 [上游仓库的 Issues](https://github.com/HRuiCcc/RuiC-MusicDock/issues)；这里主要维护 `MODS.md` 列出的个人魔改部分，看到会尽量回，但不保证及时。
+
 ## 致谢
 
 - 感谢 GD 音乐台提供的公开聚合接口，以及网易云、酷我、5sing、Audius、ccMixter、维基共享资源、Jamendo、Free Music Archive、Internet Archive 等平台。
